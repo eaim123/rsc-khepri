@@ -1,0 +1,55 @@
+# ============================================================
+# RSC MacLab
+# ============================================================
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Virtual environments
+.venv/
+venv/
+env/
+
+# Build / packages
+build/
+build-deb/
+dist/
+*.deb
+*.deb.sha256
+
+# Logs
+*.log
+
+# Backups / temporary development files
+*.before-*
+*.bak
+*.backup
+*~
+*.swp
+
+# IDE / editors
+.vscode/
+.idea/
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Python tooling
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+# Packaging
+*.egg-info/
+.eggs/
+
+# Native compiled binary
+native/rsc-maclab-helper
+
+# Legacy privileged helper no longer used
+rsc_maclab/core/privileged_mac_helper.py

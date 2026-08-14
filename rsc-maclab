@@ -1,0 +1,67 @@
+#!/bin/bash
+
+set -e
+
+PROJECT_DIR="$HOME/rsc-maclab"
+PYTHON="$PROJECT_DIR/.venv/bin/python"
+LOG="$PROJECT_DIR/rsc-maclab.log"
+
+show_help() {
+    echo "RSC MacLab"
+    echo
+    echo "Uso:"
+    echo "  rsc-maclab start"
+    echo "  rsc-maclab status"
+    echo "  rsc-maclab version"
+}
+
+case "${1:-}" in
+
+    start)
+        cd "$PROJECT_DIR"
+
+        nohup "$PYTHON" \
+            -m rsc_maclab.gui.main \
+            >>"$LOG" 2>&1 &
+
+        PID=$!
+
+        echo "RSC MacLab iniciado en segundo plano (PID: $PID)"
+        exit 0
+        ;;
+
+    status)
+        if pgrep -f \
+            "$PYTHON -m rsc_maclab.gui.main" \
+            >/dev/null 2>&1
+        then
+            echo "RSC MacLab está en ejecución"
+        else
+            echo "RSC MacLab no está en ejecución"
+        fi
+        ;;
+
+    version)
+        cd "$PROJECT_DIR"
+
+        "$PYTHON" - <<'PY'
+from rsc_maclab.version import VERSION
+
+print(
+    f"rsc-maclab {VERSION}"
+)
+PY
+        ;;
+
+    -h|--help|help|"")
+        show_help
+        ;;
+
+    *)
+        echo "ERROR: comando no reconocido: $1"
+        echo
+        show_help
+        exit 2
+        ;;
+
+esac
