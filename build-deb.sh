@@ -16,6 +16,7 @@ BIN_DIR="$PACKAGE_ROOT/usr/bin"
 DESKTOP_DIR="$PACKAGE_ROOT/usr/share/applications"
 ICON_DIR="$PACKAGE_ROOT/usr/share/icons/hicolor/256x256/apps"
 DEBIAN_DIR="$PACKAGE_ROOT/DEBIAN"
+WHEEL_DIR="$APP_DIR/wheels"
 
 echo "============================================"
 echo "RSC MACLAB - BUILD DEB"
@@ -31,6 +32,7 @@ mkdir -p \
     "$DESKTOP_DIR" \
     "$ICON_DIR" \
     "$DEBIAN_DIR" \
+    "$WHEEL_DIR" \
     "$DIST_DIR"
 
 echo
@@ -97,19 +99,24 @@ chmod 755 \
     "$APP_DIR/native/rsc-maclab-helper"
 
 echo
-echo "===== CREANDO VENV DEL PAQUETE ====="
+echo "===== PREPARANDO DEPENDENCIAS PYTHON ====="
 
-python3 -m venv \
-    "$APP_DIR/.venv"
+BUILD_VENV="$BUILD_ROOT/.build-venv"
 
-"$APP_DIR/.venv/bin/python" \
+python3 -m venv "$BUILD_VENV"
+
+"$BUILD_VENV/bin/python" \
     -m pip install \
     --upgrade pip
 
-"$APP_DIR/.venv/bin/python" \
-    -m pip install \
-    "PySide6==6.11.1" \
-    "psutil"
+"$BUILD_VENV/bin/python" \
+    -m pip download \
+    --only-binary=:all: \
+    --dest "$WHEEL_DIR" \
+    "PySide6==6.11.2" \
+    "psutil==7.2.2"
+
+rm -rf "$BUILD_VENV"
 
 echo
 echo "===== LANZADOR ====="
@@ -256,6 +263,33 @@ cat > "$DEBIAN_DIR/postinst" <<'POSTINST'
 
 set -e
 
+APP_DIR="/opt/rsc-maclab"
+VENV="$APP_DIR/.venv"
+WHEEL_DIR="$APP_DIR/wheels"
+
+echo "Configurando entorno Python de RSC MacLab..."
+
+if [ ! -x /usr/bin/python3 ]; then
+    echo "ERROR: Python 3 no está disponible."
+    exit 1
+fi
+
+if [ ! -d "$WHEEL_DIR" ]; then
+    echo "ERROR: no se encontraron las dependencias de RSC MacLab."
+    exit 1
+fi
+
+rm -rf "$VENV"
+
+/usr/bin/python3 -m venv "$VENV"
+
+"$VENV/bin/python" \
+    -m pip install \
+    --no-index \
+    --find-links="$WHEEL_DIR" \
+    "PySide6==6.11.2" \
+    "psutil==7.2.2"
+
 if command -v update-desktop-database \
     >/dev/null 2>&1
 then
@@ -272,6 +306,9 @@ then
         /usr/share/icons/hicolor \
         >/dev/null 2>&1 || true
 fi
+
+echo "RSC MacLab configurado con:"
+"$VENV/bin/python" --version
 
 exit 0
 POSTINST
