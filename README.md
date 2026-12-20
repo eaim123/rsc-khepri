@@ -2,7 +2,7 @@
 
 ### Network Identity & MAC Laboratory
 
-![RSC Khepri](rsc_maclab/assets/khepri.png)
+<p align="center"><img src="rsc_maclab/assets/khepri-avatar.png" width="280" alt="RSC Khepri"></p>
 
 Herramienta gráfica para el análisis de identidades de red y direcciones MAC en entornos educativos y de laboratorio Linux.
 
